@@ -55,7 +55,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         `apt-cache pkgnames zlib | grep dev | sort -V | head -1` \
     ;
 
-ENV MAKEFLAGS="-j1"
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
     --mount=type=cache,target=/tmp/pear,sharing=locked \
     set -eux; \
@@ -123,71 +122,71 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
 # Install additional PHP extensions using PIE for easier management and to get the latest stable versions \
     composer config --global github-oauth.github.com $GITHUB_TOKEN; \
     if [ "$PHP_VERSION_ID" -ge 80600 ]; then \
-        pie install igbinary/igbinary:@dev; \
+        pie install -j1 igbinary/igbinary:@dev; \
     fi && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension apcu/apcu; \
+        pie install -j1 --skip-enable-extension apcu/apcu; \
     else \
-        pie install --skip-enable-extension apcu/apcu:@dev; \
+        pie install -j1 --skip-enable-extension apcu/apcu:@dev; \
     fi && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension imagick/imagick; \
+        pie install -j1 --skip-enable-extension imagick/imagick; \
     else \
-        pie install --skip-enable-extension imagick/imagick:@dev; \
+        pie install -j1 --skip-enable-extension imagick/imagick:@dev; \
     fi && \
     if [ "$PHP_VERSION_ID" -ge 80300 ]; then \
-        pie install --skip-enable-extension microsoft/sqlsrv && \
-        pie install --skip-enable-extension microsoft/pdo_sqlsrv; \
+        pie install -j1 --skip-enable-extension microsoft/sqlsrv && \
+        pie install -j1 --skip-enable-extension microsoft/pdo_sqlsrv; \
     fi && \
-    pie install --skip-enable-extension mongodb/mongodb-extension && \
+    pie install -j1 --skip-enable-extension mongodb/mongodb-extension && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install msgpack/msgpack-php; \
+        pie install -j1 msgpack/msgpack-php; \
     else \
-        pie install msgpack/msgpack-php:@dev; \
+        pie install -j1 msgpack/msgpack-php:@dev; \
     fi && \
-    pie install --skip-enable-extension nikic/php-ast && \
-    pie install --skip-enable-extension osmanov/pecl-ev && \
-    pie install --skip-enable-extension php-amqp/php-amqp && \
+    pie install -j1 --skip-enable-extension nikic/php-ast && \
+    pie install -j1 --skip-enable-extension osmanov/pecl-ev && \
+    pie install -j1 --skip-enable-extension php-amqp/php-amqp && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension pecl/mcrypt; \
+        pie install -j1 --skip-enable-extension pecl/mcrypt; \
     fi && \
     if [ "$PHP_ZTS" -eq 1 ]; then \
-        pie install --skip-enable-extension pecl/parallel; \
+        pie install -j1 --skip-enable-extension pecl/parallel; \
     fi && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension pecl/pcov; \
+        pie install -j1 --skip-enable-extension pecl/pcov; \
     else \
-        pie install --skip-enable-extension pecl/pcov:@dev; \
+        pie install -j1 --skip-enable-extension pecl/pcov:@dev; \
     fi && \
-    pie install --skip-enable-extension pecl/timezonedb && \
+    pie install -j1 --skip-enable-extension pecl/timezonedb && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension php-memcached/php-memcached \
+        pie install -j1 --skip-enable-extension php-memcached/php-memcached \
         --enable-memcached-json \
         --enable-memcached-igbinary \
         --enable-memcached-msgpack; \
     else \
-        pie install --skip-enable-extension php-memcached/php-memcached:@dev \
+        pie install -j1 --skip-enable-extension php-memcached/php-memcached:@dev \
         --enable-memcached-json \
         --enable-memcached-igbinary \
         --enable-memcached-msgpack; \
     fi && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension phpredis/phpredis \
+        pie install -j1 --skip-enable-extension phpredis/phpredis \
         --enable-redis-igbinary \
         --enable-redis-msgpack; \
     else \
-        pie install --skip-enable-extension phpredis/phpredis:@dev \
+        pie install -j1 --skip-enable-extension phpredis/phpredis:@dev \
         --enable-redis-igbinary \
         --enable-redis-msgpack; \
     fi && \
-    pie install --skip-enable-extension supermetrics/jsonpath && \
+    pie install -j1 --skip-enable-extension supermetrics/jsonpath && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension swoole/swoole; \
+        pie install -j1 --skip-enable-extension swoole/swoole; \
     fi && \
     if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
-        pie install --skip-enable-extension xdebug/xdebug; \
+        pie install -j1 --skip-enable-extension xdebug/xdebug; \
     else \
-        pie install --skip-enable-extension xdebug/xdebug:@dev; \
+        pie install -j1 --skip-enable-extension xdebug/xdebug:@dev; \
     fi
 
 RUN set -eux; \
