@@ -45,10 +45,11 @@ jobs:
       max-parallel: 8
       matrix:
         version:
-          - '8.2.35'
-          - '8.3.36'
-          - '8.4.27'
-          - '8.5.12'
+          - '8.2.36'
+          - '8.3.37'
+          - '8.4.28'
+          - '8.5.13'
+          - '8.6.0'
         os:
           - alpine
           - debian
@@ -77,10 +78,11 @@ jobs:
           - fpm
           - apache
         version:
-          - '8.2.35'
-          - '8.3.36'
-          - '8.4.27'
-          - '8.5.12'
+          - '8.2.36'
+          - '8.3.37'
+          - '8.4.28'
+          - '8.5.13'
+          - '8.6.0'
         exclude:
           - variant: apache
             os: alpine
@@ -90,7 +92,7 @@ jobs:
       version: ${{ matrix.version }}
       os: ${{ matrix.os }}
       variant: ${{ matrix.variant }}
-      latest: '8.5.12'
+      latest: '8.6.0'
       base_image_registry: ${{ github.event.inputs.base_image_registry || 'docker.io' }}
   build-complete:
     needs: [base-images, build-images, cleanup-cache]
