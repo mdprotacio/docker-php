@@ -14,7 +14,7 @@ ENV PHPIZE_DEPS="${PHPIZE_DEPS} autoconf automake build-base gcc git libtool m4 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_PROCESS_TIMEOUT=6000
 COPY --link --from=composer /usr/bin/composer /usr/local/bin/composer
-COPY --link --from=ghcr.io/php/pie:bin /pie /usr/bin/pie
+COPY --link --from=ghcr.io/php/pie:1.5-bin /pie /usr/bin/pie
 
 # Install PHP extension build dependencies
 RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \

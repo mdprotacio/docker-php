@@ -15,7 +15,7 @@ ENV PHPIZE_DEPS="${PHPIZE_DEPS} autoconf automake build-essential gcc git libtoo
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_PROCESS_TIMEOUT=6000
 COPY --link --from=composer /usr/bin/composer /usr/local/bin/composer
-COPY --link --from=ghcr.io/php/pie:bin /pie /usr/bin/pie
+COPY --link --from=ghcr.io/php/pie:1.5-bin /pie /usr/bin/pie
 
 # Replace http package sources with https
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
