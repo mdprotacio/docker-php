@@ -11,7 +11,7 @@ FROM ${BASE_IMAGE_REGISTRY}/${BASE_IMAGE_PATH}/php:${PHP_VERSION}-${PHP_VARIANT}
 # Add dependencies for PIE
 ENV PHPIZE_DEPS="${PHPIZE_DEPS} autoconf automake build-base gcc git libtool m4 make"
 # Copy PIE and Composer binaries
-COPY --link --from=ghcr.io/php/pie:1.5-bin /pie /usr/bin/pie
+COPY --link --from=ghcr.io/php/pie:bin /pie /usr/bin/pie
 COPY --link --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --link --from=builder /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --link --from=builder /root/.pie/ /root/.pie/
