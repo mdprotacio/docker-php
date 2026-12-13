@@ -35,6 +35,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         gettext-base \
         locales \
         netcat-traditional \
+        unzip \
         wget \
 # PHP extension dependencies \
         `apt-cache pkgnames libavif | sort -V | head -1` \

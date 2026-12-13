@@ -25,6 +25,7 @@ RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
         curl \
         gettext \
         netcat-openbsd \
+        unzip \
         wget \
 # Add SSL support \
         ca-certificates \

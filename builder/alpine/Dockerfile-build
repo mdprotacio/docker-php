@@ -44,6 +44,7 @@ RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
         sqlite-dev \
         unixodbc-dev \
         zlib-dev \
+        unzip \
     ;
 
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
@@ -75,13 +76,6 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
         zip; \
     \
 # Install PHP extensions from source using PECL \
-    pecl install --onlyreqdeps --nobuild igbinary; \
-        cd "$(pecl config-get temp_dir)/igbinary"; \
-        phpize; \
-        ./configure; \
-        make && make test && make install && make clean || exit 1; \
-        cd -; \
-        docker-php-ext-enable --ini-name 0-docker-php-ext-igbinary.ini igbinary; \
     if [ "$PHP_VERSION_ID" -lt 80300 ]; then \
         pecl install --onlyreqdeps --nobuild sqlsrv-5.12.0; \
             cd "$(pecl config-get temp_dir)/sqlsrv"; \
@@ -98,6 +92,15 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
             cd -; \
             docker-php-ext-enable pdo_sqlsrv; \
     fi; \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pecl install --onlyreqdeps --nobuild igbinary; \
+            cd "$(pecl config-get temp_dir)/igbinary"; \
+            phpize; \
+            ./configure; \
+            make && make test && make install && make clean || exit 1; \
+            cd -; \
+            docker-php-ext-enable --ini-name 0-docker-php-ext-igbinary.ini igbinary; \
+    fi; \
     if [ "$PHP_VERSION_ID" -lt 80500 ]; then \
         pecl install --onlyreqdeps --nobuild xhprof; \
             cd "$(pecl config-get temp_dir)/xhprof/extension"; \
@@ -110,46 +113,87 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
 \
 # Install additional PHP extensions using PIE for easier management and to get the latest stable versions \
     composer config --global github-oauth.github.com $GITHUB_TOKEN; \
-    pie install --skip-enable-extension apcu/apcu && \
-    pie install --skip-enable-extension imagick/imagick && \
+    if [ "$PHP_VERSION_ID" -ge 80600 ]; then \
+        pie install igbinary/igbinary:@dev; \
+    fi && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension apcu/apcu; \
+    else \
+        pie install --skip-enable-extension apcu/apcu:@dev; \
+    fi && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension imagick/imagick; \
+    else \
+        pie install --skip-enable-extension imagick/imagick:@dev; \
+    fi && \
     if [ "$PHP_VERSION_ID" -ge 80300 ]; then \
         pie install --skip-enable-extension microsoft/sqlsrv && \
         pie install --skip-enable-extension microsoft/pdo_sqlsrv; \
     fi && \
     pie install --skip-enable-extension mongodb/mongodb-extension && \
-    pie install --skip-enable-extension msgpack/msgpack-php && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install msgpack/msgpack-php; \
+    else \
+        pie install msgpack/msgpack-php:@dev; \
+    fi && \
     pie install --skip-enable-extension nikic/php-ast && \
     pie install --skip-enable-extension osmanov/pecl-ev && \
     pie install --skip-enable-extension php-amqp/php-amqp && \
-    pie install --skip-enable-extension pecl/mcrypt && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension pecl/mcrypt; \
+    fi && \
     if [ "$PHP_ZTS" -eq 1 ]; then \
         pie install --skip-enable-extension pecl/parallel; \
     fi && \
-    pie install --skip-enable-extension pecl/pcov && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension pecl/pcov; \
+    else \
+        pie install --skip-enable-extension pecl/pcov:@dev; \
+    fi && \
     pie install --skip-enable-extension pecl/timezonedb && \
-    pie install --skip-enable-extension php-memcached/php-memcached \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension php-memcached/php-memcached \
         --enable-memcached-json \
         --enable-memcached-igbinary \
-        --enable-memcached-msgpack && \
-    pie install --skip-enable-extension phpredis/phpredis \
+        --enable-memcached-msgpack; \
+    else \
+        pie install --skip-enable-extension php-memcached/php-memcached:@dev \
+        --enable-memcached-json \
+        --enable-memcached-igbinary \
+        --enable-memcached-msgpack; \
+    fi && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension phpredis/phpredis \
         --enable-redis-igbinary \
-        --enable-redis-msgpack && \
+        --enable-redis-msgpack; \
+    else \
+        pie install --skip-enable-extension phpredis/phpredis:@dev \
+        --enable-redis-igbinary \
+        --enable-redis-msgpack; \
+    fi && \
     pie install --skip-enable-extension supermetrics/jsonpath && \
-    pie install --skip-enable-extension swoole/swoole && \
-    pie install --skip-enable-extension xdebug/xdebug
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension swoole/swoole; \
+    fi && \
+    if [ "$PHP_VERSION_ID" -lt 80600 ]; then \
+        pie install --skip-enable-extension xdebug/xdebug; \
+    else \
+        pie install --skip-enable-extension xdebug/xdebug:@dev; \
+    fi
 
 RUN set -eux; \
     PHP_VERSION_ID="$(php -r 'echo PHP_VERSION_ID;')"; \
     PHP_ZTS="$(php -r 'echo PHP_ZTS;')"; \
+    docker-php-ext-enable --ini-name 0-docker-php-ext-igbinary.ini igbinary; \
     docker-php-ext-enable --ini-name 0-docker-php-ext-msgpack.ini msgpack; \
     docker-php-ext-enable  \
       amqp \
-      apcu \
+      $( [ "$PHP_VERSION_ID" -lt 80600 ] && echo apcu ) \
       ast \
       ev \
       imagick \
       jsonpath \
-      mcrypt \
+      $( [ "$PHP_VERSION_ID" -lt 80600 ] && echo mcrypt ) \
       memcached \
       mongodb \
       $( [ "$PHP_ZTS" -eq 1 ] && echo parallel ) \
@@ -157,7 +201,7 @@ RUN set -eux; \
       $( [ "$PHP_VERSION_ID" -ge 80300 ] && echo pdo_sqlsrv ) \
       redis \
       $( [ "$PHP_VERSION_ID" -ge 80300 ] && echo sqlsrv ) \
-      swoole \
+      $( [ "$PHP_VERSION_ID" -lt 80600 ] && echo swoole ) \
       timezonedb \
       xdebug || { echo "Could not enable some extensions"; exit 1; }; \
     \
